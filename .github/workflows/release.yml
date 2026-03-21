@@ -1,0 +1,123 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Get previous tag
+        id: prev_tag
+        run: |
+          TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Check for changes
+        id: changes
+        run: |
+          PREV="${{ steps.prev_tag.outputs.tag }}"
+          COUNT=$(git rev-list "${PREV}..HEAD" --count 2>/dev/null || git rev-list HEAD --count)
+          if [ "$COUNT" -eq 0 ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Calculate next version
+        if: steps.changes.outputs.skip != 'true'
+        id: next_version
+        run: |
+          PREV="${{ steps.prev_tag.outputs.tag }}"
+          VERSION="${PREV#v}"
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$VERSION"
+
+          COMMITS=$(git log "${PREV}..HEAD" --pretty=format:"%s" 2>/dev/null || git log --pretty=format:"%s")
+
+          BUMP="patch"
+          while IFS= read -r msg; do
+            if echo "$msg" | grep -qE "^feat(\(.+\))?!:|^[a-z]+(\(.+\))?!:|BREAKING CHANGE"; then
+              BUMP="major"
+              break
+            elif echo "$msg" | grep -qE "^feat(\(.+\))?:"; then
+              BUMP="minor"
+            fi
+          done <<< "$COMMITS"
+
+          case "$BUMP" in
+            major) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
+            minor) MINOR=$((MINOR + 1)); PATCH=0 ;;
+            patch) PATCH=$((PATCH + 1)) ;;
+          esac
+
+          echo "version=v${MAJOR}.${MINOR}.${PATCH}" >> "$GITHUB_OUTPUT"
+
+      - name: Generate release notes
+        if: steps.changes.outputs.skip != 'true'
+        id: changelog
+        run: |
+          PREV="${{ steps.prev_tag.outputs.tag }}"
+          {
+            echo "changelog<<CHANGELOG_EOF"
+            echo "## What's Changed"
+            echo ""
+            for TYPE_LABEL in "feat:Features" "fix:Bug Fixes" "refactor:Refactoring" "perf:Performance" "docs:Documentation" "test:Tests" "chore:Maintenance" "ci:CI/CD" "build:Build" "style:Style"; do
+              TYPE="${TYPE_LABEL%%:*}"
+              LABEL="${TYPE_LABEL#*:}"
+              SECTION=$(git log "${PREV}..HEAD" --pretty=format:"%s" 2>/dev/null | grep -E "^${TYPE}(\(.+\))?:" || true)
+              if [ -n "$SECTION" ]; then
+                echo "### $LABEL"
+                echo "$SECTION" | while IFS= read -r line; do
+                  echo "- $line"
+                done
+                echo ""
+              fi
+            done
+            echo "CHANGELOG_EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Generate skill versions table
+        if: steps.changes.outputs.skip != 'true'
+        id: skill_versions
+        run: |
+          {
+            echo "skill_table<<SKILL_EOF"
+            if [ -f skills-manifest.json ]; then
+              SKILL_COUNT=$(python3 -c "import json; print(len(json.load(open('skills-manifest.json')).get('skills', {})))")
+              if [ "$SKILL_COUNT" -gt 0 ]; then
+                echo ""
+                echo "## Skill Versions"
+                echo ""
+                echo "| Skill | Version |"
+                echo "|-------|---------|"
+                python3 -c "
+          import json
+          with open('skills-manifest.json') as f:
+              data = json.load(f)
+          for name, info in sorted(data.get('skills', {}).items()):
+              print(f'| {name} | {info[\"version\"]} |')
+          "
+              fi
+            fi
+            echo "SKILL_EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub release
+        if: steps.changes.outputs.skip != 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.next_version.outputs.version }}
+          name: ${{ steps.next_version.outputs.version }}
+          body: |
+            ${{ steps.changelog.outputs.changelog }}
+            ${{ steps.skill_versions.outputs.skill_table }}
+          files: skills-manifest.json
+          generate_release_notes: false

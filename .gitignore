@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+
+# Node (commitlint tooling)
+node_modules/
+
+# Test artifacts
+tests/output/
+.pytest_cache/
+
+# Inputs (agent-specific, e.g. PDF uploads)
+inputs/*
+!inputs/.gitkeep

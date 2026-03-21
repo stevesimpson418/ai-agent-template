@@ -1,0 +1,8 @@
+{
+  "extends": ["@commitlint/config-conventional"],
+  "rules": {
+    "scope-enum": [2, "always", ["skills", "config", "schedules", "ci", "docs", "tests"]],
+    "scope-empty": [1, "never"],
+    "header-max-length": [2, "always", 72]
+  }
+}
