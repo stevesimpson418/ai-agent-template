@@ -1,0 +1,38 @@
+commit-msg:
+  commands:
+    conventional-commit:
+      run: |
+        msg=$(head -1 {1})
+        echo "$msg" | grep -qE '^(feat|fix|refactor|docs|chore|style|perf|test|ci|build)(\(.+\))?: .{1,72}$' || {
+          echo "ERROR: Commit message must follow Conventional Commits format"
+          echo "  e.g.: feat(skills): add new workflow"
+          exit 1
+        }
+
+pre-commit:
+  commands:
+    markdownlint:
+      glob: "**/*.md"
+      run: markdownlint {staged_files} --config .markdownlint.json
+
+    skill-frontmatter:
+      glob: ".claude/skills/*/SKILL.md"
+      run: scripts/validate-skill-frontmatter.sh {staged_files}
+
+    generate-manifest:
+      glob: ".claude/skills/*/SKILL.md"
+      run: |
+        scripts/generate-manifest.sh
+        git add skills-manifest.json
+
+    no-ds-store:
+      run: |
+        if git diff --cached --name-only | grep -q '.DS_Store'; then
+          echo "ERROR: .DS_Store files should not be committed"
+          exit 1
+        fi
+
+pre-push:
+  commands:
+    skill-version-check:
+      run: scripts/validate-skill-versions.sh
