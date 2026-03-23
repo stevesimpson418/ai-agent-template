@@ -1,6 +1,6 @@
 ---
 name: bootstrap-agent
-version: 1.0.0
+version: 1.0.1
 description: |
   One-time interactive bootstrap wizard for setting up a new AI agent from the template.
   Trigger when: "bootstrap", "set up this agent", "initialise this agent", "/bootstrap-ai-agent".
