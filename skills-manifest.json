@@ -4,10 +4,6 @@
         "bootstrap-agent": {
             "path": ".claude/skills/bootstrap-agent/SKILL.md",
             "version": "1.0.0"
-        },
-        "skill-manager": {
-            "path": ".claude/skills/skill-manager/SKILL.md",
-            "version": "1.0.0"
         }
     }
 }
