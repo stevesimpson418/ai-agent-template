@@ -4,9 +4,9 @@
 
 ## Skills
 
-| Skill         | Version | Description                                        |
-|---------------|---------|-----------------------------------------------------|
-| skill-manager | 1.0.0   | Skill version management — check, compare, update  |
+*No agent-specific skills yet. Run `/bootstrap-ai-agent` to get started.*
+
+> **Note:** The `skill-manager` skill is installed globally in Cowork — it works across all agent repos by detecting the git remote.
 
 ## Scheduled Tasks
 

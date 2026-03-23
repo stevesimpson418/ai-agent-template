@@ -91,7 +91,6 @@ Replace all `{{placeholders}}` across the repo:
 **Files to update:**
 
 - `.claude/CLAUDE.md` — Replace `{{AGENT_NAME}}`, `{{AGENT_PURPOSE}}`, `{{AGENT_PERSONA}}`, `{{MCP_TABLE}}`, `{{SCOPES_LIST}}`, `{{AGENT_SPECIFIC_CONFIG}}`
-- `.claude/skills/skill-manager/SKILL.md` — Replace `{{REPO_NAME}}` with `{name}-ai`
 - `.commitlintrc.json` — Add any extra scopes from Step 5
 - `README.md` — Replace `{{AGENT_NAME}}`, `{{AGENT_PURPOSE}}`, `{{SKILL_ROWS}}`, `{{TASK_ROWS}}`, `{{MCP_ROWS}}`
 - `CONTRIBUTING.md` — Replace `{{AGENT_NAME}}`, `{{SCOPES_LIST}}`
