@@ -7,7 +7,7 @@
 3. Commit with Conventional Commits format
 4. Push (pre-push hook validates skill version bumps)
 5. Open a PR to `main`
-6. CI validates: markdown lint, commit lint, skill frontmatter, skill versions, tests
+6. CI validates: markdown lint, shell lint, commit lint, skill validation, version bumps
 7. Merge to main triggers an automated release
 
 ## Commit Messages
@@ -28,23 +28,21 @@ Format: `type(scope): description`
 
 - `feat(skills): add new processing workflow`
 - `fix(config): correct routing rule`
-- `docs(schedules): update task prompt`
+- `chore(scripts): update manifest generation`
 
 ## Pre-commit Hooks
 
 Lefthook runs automatically on commit and push:
 
-- **Pre-commit:** markdownlint, SKILL.md frontmatter validation, manifest generation, .DS_Store guard
+- **Pre-commit:** markdownlint, `agentskills validate`, shellcheck, shfmt, manifest generation, .DS_Store guard
 - **Commit-msg:** Conventional Commits format
 - **Pre-push:** Skill version bump validation
 
 ## Skill Versioning
 
-Each SKILL.md has a `version:` field in frontmatter (semver: X.Y.Z). If you change a skill's content, you must bump the version. The pre-push hook enforces this.
+Each SKILL.md carries `metadata.version` as an integer. If you change a skill's content, bump the version. The pre-push hook enforces this.
 
-## Running Tests
-
-```bash
-pip install -r tests/requirements.txt
-python -m pytest tests/ -v
+```yaml
+metadata:
+  version: 2  # was 1, bumped because content changed
 ```
