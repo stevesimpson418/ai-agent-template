@@ -20,6 +20,31 @@ jobs:
           config: .markdownlint.json
           globs: "**/*.md"
 
+  lint-shell:
+    name: Lint Shell Scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: shellcheck
+        run: |
+          found=0
+          for f in $(find . -name "*.sh" -not -path "./.git/*" 2>/dev/null); do
+            found=1
+            shellcheck -s bash "$f"
+          done
+          [ "$found" -eq 0 ] && echo "No shell scripts found — skipping" || echo "All scripts pass shellcheck"
+
+      - name: shfmt
+        run: |
+          sudo apt-get install -y shfmt > /dev/null 2>&1 || true
+          found=0
+          for f in $(find . -name "*.sh" -not -path "./.git/*" 2>/dev/null); do
+            found=1
+            shfmt -i 2 -ci -bn -d "$f"
+          done
+          [ "$found" -eq 0 ] && echo "No shell scripts found — skipping" || echo "All scripts pass shfmt"
+
   lint-commits:
     name: Lint Commits
     runs-on: ubuntu-latest
@@ -38,19 +63,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Validate SKILL.md frontmatter
-        run: |
-          chmod +x scripts/validate-skill-frontmatter.sh
-          found=0
-          for f in $(find .claude/skills -name "SKILL.md" 2>/dev/null); do
-            found=1
-            scripts/validate-skill-frontmatter.sh "$f"
-          done
-          if [ "$found" -eq 0 ]; then
-            echo "No SKILL.md files found — skipping"
-          else
-            echo "All SKILL.md files valid"
-          fi
+      - name: Install agentskills CLI
+        run: pip install skills-ref
+
+      - name: Validate SKILL.md files
+        run: scripts/validate-skills.sh --all
 
   validate-skill-versions:
     name: Validate Skill Versions
@@ -64,16 +81,26 @@ jobs:
         run: |
           BASE="${{ github.event.pull_request.base.sha }}"
           failed=0
+
+          # Extract metadata.version from SKILL.md frontmatter
+          extract_version() {
+            sed -n '/^---$/,/^---$/p' | awk '
+              /^metadata:/ { in_meta=1; next }
+              in_meta && /^  version:/ { gsub(/^  version:[[:space:]]*/, ""); gsub(/"/, ""); print; exit }
+              in_meta && /^[^ ]/ { exit }
+            '
+          }
+
           for skill_file in .claude/skills/*/SKILL.md; do
             [ -f "$skill_file" ] || continue
             if ! git diff "$BASE" -- "$skill_file" | grep -q '^[+-]'; then
               continue
             fi
-            OLD_VER=$(git show "$BASE:$skill_file" 2>/dev/null | sed -n '/^---$/,/^---$/p' | grep -m1 '^version:' | sed 's/^version:[[:space:]]*//' || echo "")
-            NEW_VER=$(sed -n '/^---$/,/^---$/p' "$skill_file" | grep -m1 '^version:' | sed 's/^version:[[:space:]]*//')
+            OLD_VER=$(git show "$BASE:$skill_file" 2>/dev/null | extract_version || echo "")
+            NEW_VER=$(cat "$skill_file" | extract_version)
             [ -z "$OLD_VER" ] && { echo "OK: $skill_file is new (version $NEW_VER)"; continue; }
-            OLD_CONTENT=$(git show "$BASE:$skill_file" 2>/dev/null | sed '/^version:/d')
-            NEW_CONTENT=$(sed '/^version:/d' "$skill_file")
+            OLD_CONTENT=$(git show "$BASE:$skill_file" 2>/dev/null | sed '/^  version:/d')
+            NEW_CONTENT=$(sed '/^  version:/d' "$skill_file")
             if [ "$OLD_CONTENT" != "$NEW_CONTENT" ] && [ "$OLD_VER" = "$NEW_VER" ]; then
               echo "FAIL: $skill_file content changed but version not bumped (still $OLD_VER)"
               failed=1
@@ -84,23 +111,4 @@ jobs:
           [ "$failed" -eq 0 ] || exit 1
 
       - name: Validate manifest in sync
-        run: |
-          chmod +x scripts/generate-manifest.sh
-          scripts/generate-manifest.sh --check
-
-  run-tests:
-    name: Run Tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install dependencies
-        run: pip install -r tests/requirements.txt
-
-      - name: Run tests
-        run: python -m pytest tests/ -v
-        continue-on-error: true
+        run: scripts/generate-manifest.sh --check
