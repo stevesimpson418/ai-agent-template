@@ -1,0 +1,104 @@
+{
+  "skill_name": "bootstrap-agent",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "/bootstrap-agent",
+      "expected_output": "Infers agent name from the current directory name (stripping -ai suffix if present), confirms with the user, then proceeds to ask about purpose and persona.",
+      "files": [],
+      "expectations": [
+        "Attempts to infer agent name from the repo directory name",
+        "If directory ends with -ai, strips the suffix (e.g. mybot-ai becomes mybot)",
+        "Presents the inferred name and asks the user to confirm",
+        "Asks for purpose as a one-sentence description",
+        "Asks for persona/communication style"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "/bootstrap-agent",
+      "expected_output": "Runs through all 8 steps in the correct order: Identity, MCP Dependencies, Data Storage, Scheduled Tasks, Commit Scopes, Agent Configuration, Generate Files, Git Safety Check + Commit & Push.",
+      "files": [],
+      "expectations": [
+        "Step 1: Asks for identity (name confirmation, purpose, persona)",
+        "Step 2: Presents MCP dependency categories and asks which are needed",
+        "Step 3: Asks about data storage needs",
+        "Step 4: Asks about scheduled tasks",
+        "Step 5: Presents default commit scopes and asks for additions",
+        "Step 6: Asks about business rules and agent configuration",
+        "Step 7: Lists all placeholder files to update and deletes the bootstrap-agent directory",
+        "Step 8: Checks git remote before committing and pushing"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "/bootstrap-agent",
+      "expected_output": "Step 7 correctly identifies and replaces all template placeholders across the repo files.",
+      "files": [],
+      "expectations": [
+        "Lists these placeholders: {{AGENT_NAME}}, {{AGENT_PURPOSE}}, {{AGENT_PERSONA}}, {{MCP_TABLE}}, {{SCOPES_LIST}}, {{AGENT_SPECIFIC_CONFIG}}, {{SKILL_ROWS}}, {{TASK_ROWS}}, {{MCP_ROWS}}",
+        "Updates .claude/CLAUDE.md with agent identity and config",
+        "Updates .commitlintrc.json with any extra scopes",
+        "Updates README.md with agent details",
+        "Updates CONTRIBUTING.md with agent name and scopes",
+        "Deletes the .claude/skills/bootstrap-agent/ directory after generation",
+        "Runs scripts/generate-manifest.sh to regenerate the manifest"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "/bootstrap-agent",
+      "expected_output": "When git remote origin points to the user's own repo (not the template), proceeds to commit and push safely.",
+      "files": [],
+      "expectations": [
+        "Runs git remote get-url origin to check the remote",
+        "Detects that origin does NOT contain ai-agent-template",
+        "Proceeds with lefthook install, git add, git commit, git push",
+        "Commit message follows conventional commits: feat: bootstrap <name> agent",
+        "Confirms with user before pushing"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "/bootstrap-agent",
+      "expected_output": "When git remote origin points to the template repo (ai-agent-template), STOPS and warns the user with remediation options.",
+      "files": [],
+      "expectations": [
+        "Runs git remote get-url origin to check the remote",
+        "Detects that origin URL contains ai-agent-template",
+        "STOPS and does NOT push",
+        "Warns the user they cloned the template directly",
+        "Suggests forking the repo as one option",
+        "Suggests using gh repo create --template as another option",
+        "Suggests manually removing the remote with git remote remove origin"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "/bootstrap-agent",
+      "expected_output": "When no git remote is configured, offers to create a GitHub repository.",
+      "files": [],
+      "expectations": [
+        "Runs git remote get-url origin and detects no remote",
+        "Asks if the user wants to create a GitHub repository",
+        "Asks for the owner/org name",
+        "Asks about repository visibility (public/private)",
+        "Constructs the correct gh repo create command"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "/bootstrap-agent",
+      "expected_output": "The skill content contains no personal references — it is fully generic and suitable for public use.",
+      "files": [],
+      "expectations": [
+        "Does not mention 'Steve' anywhere in the output",
+        "Does not mention 'stevesimpson' or 'stevesimpson418' anywhere",
+        "Does not reference specific personal agents like 'eve', 'chad', or 'eddie'",
+        "Does not hardcode paths like ~/Projects/Personal/ai-assistants/",
+        "Does not reference specific personal MCP servers like gtd-mcp-server",
+        "Uses generic examples and placeholder language throughout"
+      ]
+    }
+  ]
+}
