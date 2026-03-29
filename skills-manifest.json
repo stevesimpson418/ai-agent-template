@@ -2,7 +2,7 @@
     "skills": {
         "bootstrap-agent": {
             "path": ".claude/skills/bootstrap-agent/SKILL.md",
-            "version": "2"
+            "version": "3"
         }
     }
 }
