@@ -4,35 +4,74 @@
 
 ## Skills
 
-*No agent-specific skills yet. Run `/bootstrap-ai-agent` to get started.*
+| Skill | Version | Description |
+|-------|---------|-------------|
+| *None yet* | — | Create skills in `.claude/skills/` |
 
-> **Note:** The `skill-manager` skill is installed globally in Cowork — it works across all agent repos by detecting the git remote.
+## Quick Start
 
-## Scheduled Tasks
+```bash
+# Clone this template and rename
+gh repo create my-agent --template ai-agent-template --private --clone
 
-*No scheduled tasks configured yet. Run `/bootstrap-ai-agent` to set up.*
+# Install dependencies
+brew install lefthook           # git hooks
+uv tool install skills-ref      # Agent Skills validation CLI (agentskills.io)
 
-## MCP Dependencies
+# Activate hooks
+lefthook install
+```
 
-*No MCP dependencies configured yet. Run `/bootstrap-ai-agent` to set up.*
+## Creating a Skill
+
+```bash
+mkdir -p .claude/skills/my-skill
+```
+
+Create `.claude/skills/my-skill/SKILL.md`:
+
+```yaml
+---
+name: my-skill
+description: What it does and when to use it.
+metadata:
+  version: 1
+disable-model-invocation: true
+---
+
+Your skill instructions here.
+```
+
+Validate: `agentskills validate .claude/skills/my-skill/`
+
+## Evals
+
+Skills can include test cases for iterative development:
+
+```
+.claude/skills/my-skill/
+├── SKILL.md
+├── evals/evals.json        # Test cases and assertions
+└── test_files/             # Input files for evals
+```
+
+Run evals via `/example-skills:skill-creator`. Eval workspaces (`*-workspace/`) are gitignored.
 
 ## Development
 
 ```bash
-# One-time setup
-brew install lefthook
-lefthook install
-
-# Run tests
-pip install -r tests/requirements.txt
-python -m pytest tests/ -v
-
-# Lint
-lefthook run pre-commit
+lefthook run pre-commit       # Lint + validate locally
+lefthook run pre-push         # Version bump check
+scripts/generate-manifest.sh  # Regenerate skills-manifest.json
 ```
 
-All changes go through feature branches and PRs. Conventional Commits required.
+All changes go through feature branches and PRs. Conventional Commits required (`type(scope): description`).
 
 ## Releases
 
-Automated on merge to main via GitHub Actions. Semantic versioning from commit types. Release notes include a skill versions table and `skills-manifest.json` as a downloadable asset.
+Automated on merge to main via GitHub Actions. Semantic versioning from commit types. Release notes include a skill versions table.
+
+## Standards
+
+- Follows [Agent Skills open standard](https://agentskills.io/specification)
+- See `.claude/CLAUDE.md` for repo conventions
