@@ -15,15 +15,27 @@ pre-commit:
       glob: "**/*.md"
       run: markdownlint {staged_files} --config .markdownlint.json
 
-    skill-frontmatter:
+    skill-validate:
       glob: ".claude/skills/*/SKILL.md"
-      run: scripts/validate-skill-frontmatter.sh {staged_files}
+      run: |
+        for f in {staged_files}; do
+          skill_dir=$(dirname "$f")
+          scripts/validate-skills.sh "$skill_dir" || exit 1
+        done
 
     generate-manifest:
       glob: ".claude/skills/*/SKILL.md"
       run: |
         scripts/generate-manifest.sh
         git add skills-manifest.json
+
+    shellcheck:
+      glob: "**/*.sh"
+      run: shellcheck -s bash {staged_files}
+
+    shfmt-check:
+      glob: "**/*.sh"
+      run: shfmt -i 2 -ci -bn -d {staged_files}
 
     no-ds-store:
       run: |

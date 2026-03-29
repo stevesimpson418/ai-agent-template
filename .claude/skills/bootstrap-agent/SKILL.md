@@ -1,11 +1,13 @@
 ---
 name: bootstrap-agent
-version: 1.0.1
 description: |
   One-time interactive bootstrap wizard for setting up a new AI agent from the template.
-  Trigger when: "bootstrap", "set up this agent", "initialise this agent", "/bootstrap-ai-agent".
+  Trigger when: "bootstrap", "set up this agent", "initialise this agent", "/bootstrap-agent".
   This skill should only run once — it configures the repo for a specific agent.
   Do NOT trigger for: general questions about the template or how agents work.
+metadata:
+  version: 2
+disable-model-invocation: true
 ---
 
 # Bootstrap Agent
@@ -60,18 +62,18 @@ Create any needed directories and update `.gitignore` accordingly.
 
 Ask Steve:
 
-- "Will this agent have any scheduled tasks (cron jobs in Cowork)?"
+- "Will this agent have any scheduled tasks (Desktop scheduled tasks)?"
 - If yes, for each task gather:
   - Name (kebab-case, e.g., `daily-morning-scan`)
   - Cron expression (e.g., `0 10 * * 1-5` for weekdays at 10:00)
-  - Model (default: Claude Sonnet for scheduled tasks)
+  - Model (default: Claude Opus 4.6)
   - Brief description of what it does
 
 Create placeholder files in `scheduled-tasks/` with metadata tables.
 
 ### Step 5: Commit Scopes
 
-Present the default scopes: `skills`, `config`, `schedules`, `ci`, `docs`, `tests`
+Present the default scopes: `skills`, `config`, `ci`, `docs`, `evals`, `scripts`
 
 Ask: "Does this agent need any additional commit scopes?" (e.g., eddie added `profiles`, `roadmap`, `prep`, `debrief`, `bootstrap`; chad might add `data`)
 
@@ -124,7 +126,7 @@ Summarise what was created:
 - Scheduled tasks configured
 - MCP dependencies
 - GitHub repo URL
-- Next steps: "Add your first skill, flesh out the CLAUDE.md config, or set up scheduled tasks in Cowork"
+- Next steps: "Add your first skill, flesh out the CLAUDE.md config, or set up Desktop scheduled tasks"
 
 ---
 
